@@ -6,7 +6,7 @@ description: |-
 
 # NodeRings Provider
 
-[NodeRings](https://noderings.com) is a marketplace for infrastructure from independent hosting providers. This provider manages: virtual machines and their add-ons, firewalls, hosted DNS, SSH keys and access control, plus lookups of marketplace offers, the catalog and billing.
+[NodeRings](https://noderings.com) is a marketplace for infrastructure from independent hosting providers. This provider manages: virtual machines and their add-ons, firewalls, hosted DNS, domain names, SSH keys and access control, plus lookups of marketplace offers, the catalog and billing.
 
 ## Example Usage
 
@@ -49,6 +49,8 @@ provider "noderings" {
 ## Billing
 
 Creating a virtual machine on a paid plan charges the organization's saved payment method or prepaid credits. Destroying one cancels its subscription immediately, without a refund for fixed-price plans. Use `deletion_protection` on resources you do not want Terraform to remove.
+
+Registering a domain (`noderings_domain`) is paid by card only, with the card in `payment_method_id` or the organization's default card; account credit and coupons do not apply. You accept the Domain Registration Terms explicitly with `accept_terms_version`, and consent to automatic renewal charges with `mit_consent`. Cards that need 3-D Secure verification cannot be confirmed by Terraform: the apply fails with a link to finish the purchase in the console. Destroying `noderings_domain` turns auto-renew off and removes the domain from the state; the domain itself stays registered until it expires.
 
 ## Rate limits
 
