@@ -21,7 +21,6 @@ New to it? The step-by-step guide [Order a VPS with Terraform and pay by the hou
 | Marketplace | | `noderings_marketplace_offer`, `noderings_marketplace_offers`, `noderings_marketplace_provider`, `noderings_marketplace_providers`, `noderings_marketplace_plan`, `noderings_marketplace_plan_codes`, `noderings_marketplace_addon`, `noderings_storefront` |
 | Firewall | `noderings_firewall_address_group`, `noderings_firewall_ruleset`, `noderings_firewall_ruleset_rules`, `noderings_firewall_ruleset_attachment` | `noderings_firewall_address_group`, `noderings_firewall_ruleset`, `noderings_firewall_rulesets` |
 | DNS | `noderings_dns_zone`, `noderings_dns_record`, `noderings_dns_geo_record`, `noderings_dns_zone_dnssec` | `noderings_dns_zone` |
-| Domains | `noderings_domain`, `noderings_domain_contact` | `noderings_domain`, `noderings_domain_availability`, `noderings_tld_prices` |
 | `noderings_game_server` | `noderings_game_server`, `noderings_game_server_allocation`, `noderings_game_server_database`, `noderings_game_server_schedule`, `noderings_game_server_backup` | `noderings_game_server`, `noderings_game_servers`, `noderings_game_server_games`, `noderings_game_server_startup`, `noderings_game_server_resources` |
 | IAM | `noderings_ssh_key`, `noderings_role`, `noderings_group`, `noderings_group_membership`, `noderings_role_assignment`, `noderings_secret`, `noderings_environment_variable` | `noderings_organization`, `noderings_ssh_key`, `noderings_permission`, `noderings_permissions`, `noderings_role`, `noderings_roles`, `noderings_users` |
 | Billing | | `noderings_credit_balance`, `noderings_subscription`, `noderings_entitlements` |
@@ -66,7 +65,7 @@ terraform plan
 terraform apply
 ```
 
-Terraform shows every change before it is made. Resources that cost money (virtual machines, add-ons and domain names) are only ordered on `apply`.
+Terraform shows every change before it is made. Resources that cost money (virtual machines and add-ons) are only ordered on `apply`.
 
 ## Choosing where your server runs
 
@@ -436,7 +435,6 @@ Every resource page in the [documentation](docs/) shows its import ID format.
 ### Good to know
 
 - **Billing.** Creating a VM or add-on places an order. Hourly (`usage`) plans are paid from prepaid credits; fixed-price plans are charged to your card. Destroying a resource cancels it right away, without a refund for fixed-price plans.
-- **Domain names.** `noderings_domain` buys the domain with a saved card (domains are card-only) and needs `accept_terms_version` and, with auto-renew, `mit_consent`. A card that asks for 3-D Secure cannot be confirmed by Terraform; the apply fails with a console link to finish the purchase, then `terraform import` the domain. Destroying `noderings_domain` does not delete the domain: it turns auto-renew off and forgets it. Use `lifecycle { prevent_destroy = true }`.
 - **`deletion_protection`.** Set it on anything you don't want a `terraform destroy` to remove. Terraform refuses to delete it until you set it back to `false`.
 - **Rate limits.** The API allows about 2 requests per second per operation. The provider paces itself and retries rate-limited calls, so large plans are slower but don't fail.
 - **Debugging.** `TF_LOG=DEBUG terraform apply` logs every API call; `TF_LOG=TRACE` adds request and response bodies, with passwords, tokens and secret values masked.
