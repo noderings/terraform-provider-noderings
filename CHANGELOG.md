@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/noderings/terraform-provider-noderings/compare/v0.2.0...v0.3.0) (2026-12-04)
+
+
+### FEATURES
+
+* domain registration resources and data sources ([#16](https://github.com/noderings/terraform-provider-noderings/issues/16)) ([b0fddad](https://github.com/noderings/terraform-provider-noderings/commit/b0fddaddd7714cc20bb04c1314c04953db844d84))
+
+
+### DOCUMENTATION
+
+* link the official Go SDK in the README ([#14](https://github.com/noderings/terraform-provider-noderings/issues/14)) ([63baf7f](https://github.com/noderings/terraform-provider-noderings/commit/63baf7fc19f6fa35fda66cc709a974bc572caa16))
+
 ## [0.2.0](https://github.com/noderings/terraform-provider-noderings/compare/v0.1.2...v0.2.0) (2026-11-26)
 
 
