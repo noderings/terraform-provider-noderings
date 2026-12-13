@@ -499,6 +499,12 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 
 The [Go SDK](https://github.com/noderings/noderings-go) is the official Go client for the NodeRings API.
 
+## Links
+
+- Website: [noderings.com](https://noderings.com)
+- Docs: [docs.noderings.com](https://docs.noderings.com)
+- Guide: [noderings.com/blog/terraform-vps](https://noderings.com/blog/terraform-vps)
+
 ## License
 
 [MPL-2.0](LICENSE)
