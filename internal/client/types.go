@@ -76,6 +76,106 @@ type DNSGeoRecord struct {
 	Regions      map[string]string `json:"regions,omitempty"`
 }
 
+// DNSPoolEndpoint is one address a DNS Failover pool can answer with. The
+// fields after Region are read-only state and are never sent.
+type DNSPoolEndpoint struct {
+	// ID is empty for a new endpoint; an update matches endpoints by ID.
+	ID        string `json:"id,omitempty"`
+	Address   string `json:"address"`
+	Label     string `json:"label"`
+	Priority  int32  `json:"priority"`
+	MonitorID string `json:"monitorId"`
+	Drained   bool   `json:"drained"`
+	Weight    int32  `json:"weight"`
+	Region    string `json:"region"`
+
+	Healthy       bool       `json:"healthy,omitempty"`
+	HealthySince  *time.Time `json:"healthySince,omitempty"`
+	Serving       bool       `json:"serving,omitempty"`
+	MonitorName   string     `json:"monitorName,omitempty"`
+	MonitorState  string     `json:"monitorState,omitempty"`
+	MonitorKind   string     `json:"monitorKind,omitempty"`
+	MonitorTarget string     `json:"monitorTarget,omitempty"`
+}
+
+// DNSPoolRegion is what one continent gets from a geo pool right now.
+type DNSPoolRegion struct {
+	Region  string   `json:"region"`
+	Answers []string `json:"answers"`
+	Source  string   `json:"source"`
+}
+
+// DNSPoolPlan is what the organization may use.
+type DNSPoolPlan struct {
+	Tier         string `json:"tier"`
+	MaxPools     int32  `json:"maxPools"`
+	MaxEndpoints int32  `json:"maxEndpoints"`
+	MinTTL       Int64  `json:"minTtl"`
+	MaxTTL       Int64  `json:"maxTtl"`
+}
+
+// DNSPool is a DNS Failover pool: one health-checked A, AAAA or CNAME record.
+type DNSPool struct {
+	ID               string            `json:"id"`
+	ZoneID           string            `json:"zoneId"`
+	ZoneName         string            `json:"zoneName"`
+	Name             string            `json:"name"`
+	FQDN             string            `json:"fqdn"`
+	Type             string            `json:"type"`
+	TTL              Int64             `json:"ttl"`
+	HoldSeconds      int32             `json:"holdSeconds"`
+	Enabled          bool              `json:"enabled"`
+	Locked           bool              `json:"locked"`
+	ForcedEndpointID string            `json:"forcedEndpointId"`
+	ChannelIDs       []string          `json:"channelIds"`
+	Mode             string            `json:"mode"`
+	AllDown          string            `json:"allDown"`
+	Fallback         string            `json:"fallback"`
+	Endpoints        []DNSPoolEndpoint `json:"endpoints"`
+	Published        []string          `json:"published"`
+	PublishedAt      *time.Time        `json:"publishedAt"`
+	Status           string            `json:"status"`
+	LastError        string            `json:"lastError"`
+	Regions          []DNSPoolRegion   `json:"regions"`
+	CreateTime       *time.Time        `json:"createTime"`
+}
+
+// DNSPoolList is the organization's pools. Available is false while DNS
+// Failover is not open to the organization.
+type DNSPoolList struct {
+	Available bool         `json:"available"`
+	Plan      *DNSPoolPlan `json:"plan"`
+	Pools     []DNSPool    `json:"pools"`
+}
+
+// DNSPoolSettings are the writable settings shared by create and update.
+type DNSPoolSettings struct {
+	TTL         Int64             `json:"ttl"`
+	HoldSeconds int32             `json:"holdSeconds"`
+	ChannelIDs  []string          `json:"channelIds"`
+	Mode        string            `json:"mode"`
+	AllDown     string            `json:"allDown"`
+	Fallback    string            `json:"fallback"`
+	Endpoints   []DNSPoolEndpoint `json:"endpoints"`
+}
+
+// DNSPoolCreate is a new pool. A new pool is enabled, unlocked and not forced.
+type DNSPoolCreate struct {
+	ZoneID string `json:"zoneId"`
+	Name   string `json:"name"`
+	Type   string `json:"type"`
+	DNSPoolSettings
+}
+
+// DNSPoolUpdate replaces a pool's settings and its whole endpoint list: an
+// endpoint without an ID is new, and one that is left out is removed.
+type DNSPoolUpdate struct {
+	Enabled          bool   `json:"enabled"`
+	Locked           bool   `json:"locked"`
+	ForcedEndpointID string `json:"forcedEndpointId"`
+	DNSPoolSettings
+}
+
 // DNSSECInfo describes a zone's DNSSEC signing state.
 type DNSSECInfo struct {
 	Mode       string `json:"mode"`
