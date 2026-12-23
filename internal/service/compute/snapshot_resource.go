@@ -153,7 +153,7 @@ func (r *snapshotResource) Create(ctx context.Context, req resource.CreateReques
 func findNewSnapshot(ctx context.Context, c *client.Client, vmID string, before []client.Snapshot, description string, cause error) (*client.Snapshot, error) {
 	after, err := c.ListSnapshots(ctx, vmID)
 	if err != nil {
-		return nil, fmt.Errorf("%v; listing snapshots afterwards failed too: %v", cause, err)
+		return nil, fmt.Errorf("%v; listing snapshots afterwards failed too: %v", cause, err) //nolint:errorlint // both errors are reported as text; the result is a new failure, not a wrapper of either
 	}
 	old := map[string]bool{}
 	for _, s := range before {
@@ -166,7 +166,7 @@ func findNewSnapshot(ctx context.Context, c *client.Client, vmID string, before 
 		}
 	}
 	if len(found) != 1 {
-		return nil, fmt.Errorf("the create request failed (%v) and %d matching new snapshots appeared; check the VM's snapshots before applying again", cause, len(found))
+		return nil, fmt.Errorf("the create request failed (%v) and %d matching new snapshots appeared; check the VM's snapshots before applying again", cause, len(found)) //nolint:errorlint // both errors are reported as text; the result is a new failure, not a wrapper of either
 	}
 	return &found[0], nil
 }

@@ -2,21 +2,30 @@ version: "2"
 linters:
   default: none
   enable:
+    - bodyclose
     - copyloopvar
     - depguard
     - durationcheck
     - errcheck
+    - errorlint
     - forcetypeassert
+    - gocritic
     - godot
+    - gosec
+    - govet
     - ineffassign
     - makezero
     - misspell
     - nilerr
+    - noctx
+    - nolintlint
     - predeclared
+    - revive
     - staticcheck
     - unconvert
     - unparam
     - unused
+    - usestdlibvars
     - usetesting
   exclusions:
     generated: lax
@@ -29,7 +38,23 @@ linters:
       - third_party$
       - builtin$
       - examples$
+    rules:
+      # Tests use fixed fake tokens and plain http test servers.
+      - path: _test\.go
+        linters: [gosec]
+      # Framework interface methods (validators, handlers) leave parameters unused by design.
+      - linters: [revive]
+        text: unused-parameter
   settings:
+    gosec:
+      excludes:
+        # Integer-width conversions of values the API already bounds (ports, counts).
+        # Same choice as the shared NodeRings Go baseline.
+        - G115
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+      allow-unused: false
     depguard:
       rules:
         main:
@@ -53,6 +78,11 @@ issues:
 formatters:
   enable:
     - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/noderings/terraform-provider-noderings
   exclusions:
     generated: lax
     paths:

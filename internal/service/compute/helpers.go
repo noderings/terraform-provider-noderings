@@ -75,7 +75,7 @@ func retryBusy(ctx context.Context, f func() error) error {
 		return true, last
 	})
 	if err != nil && last != nil && client.IsBusy(last) {
-		return fmt.Errorf("%w (last error: %v)", err, last)
+		return fmt.Errorf("%w (last error: %v)", err, last) //nolint:errorlint // the second error is context text only; wrapping it would change what errors.Is/As match for callers
 	}
 	return err
 }

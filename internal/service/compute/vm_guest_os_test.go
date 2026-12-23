@@ -157,11 +157,12 @@ func probeGuest(ip string, signer ssh.Signer, distro string, timeout time.Durati
 	var last string
 	for time.Now().Before(deadline) {
 		facts, err := runProbe(ip, cfg)
-		if err != nil {
+		switch {
+		case err != nil:
 			last = err.Error()
-		} else if facts["id"] == wantID && (wantVersion == "" || facts["version"] == wantVersion || strings.HasPrefix(facts["version"], wantVersion+".")) {
+		case facts["id"] == wantID && (wantVersion == "" || facts["version"] == wantVersion || strings.HasPrefix(facts["version"], wantVersion+".")):
 			return facts, nil
-		} else {
+		default:
 			last = fmt.Sprintf("guest still runs %s %s", facts["id"], facts["version"])
 		}
 		time.Sleep(15 * time.Second)

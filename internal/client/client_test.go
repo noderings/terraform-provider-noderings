@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -53,7 +54,7 @@ func TestRetriesRateLimit(t *testing.T) {
 	var n atomic.Int32
 	c := testClient(t, func(w http.ResponseWriter, _ *http.Request) {
 		if n.Add(1) < 3 {
-			w.WriteHeader(429)
+			w.WriteHeader(http.StatusTooManyRequests)
 			_, _ = w.Write([]byte(`{"code":8,"message":"Rate limit exceeded.","details":[]}`))
 			return
 		}
@@ -69,11 +70,12 @@ func TestDoesNotRetryQuota(t *testing.T) {
 	var n atomic.Int32
 	c := testClient(t, func(w http.ResponseWriter, _ *http.Request) {
 		n.Add(1)
-		w.WriteHeader(429)
+		w.WriteHeader(http.StatusTooManyRequests)
 		_, _ = w.Write([]byte(`{"code":8,"message":"DNS zone limit reached.","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"DNS_ZONES_LIMIT_REACHED","metadata":{"limit_key":"client.max_dns_zones","current":"50","limit":"50"}}]}`))
 	})
 	_, err := c.CreateDNSZone(context.Background(), "example.com")
-	e, ok := err.(*Error)
+	var e *Error
+	ok := errors.As(err, &e)
 	if !ok || !e.IsQuota() || n.Load() != 1 {
 		t.Fatalf("err %v calls %d", err, n.Load())
 	}
@@ -86,7 +88,7 @@ func TestDNSWritesDoNotRetryUnavailable(t *testing.T) {
 	var n atomic.Int32
 	c := testClient(t, func(w http.ResponseWriter, _ *http.Request) {
 		n.Add(1)
-		w.WriteHeader(503)
+		w.WriteHeader(http.StatusServiceUnavailable)
 		_, _ = w.Write([]byte(`{"code":14,"message":"DNS service is temporarily unavailable","details":[]}`))
 	})
 	if _, err := c.UpsertDNSRecord(context.Background(), "z", DNSRecord{Name: "www", Type: "A", TTL: 300, RData: []string{"192.0.2.1"}}); err == nil {
@@ -103,7 +105,7 @@ func TestDNSWritesDoNotRetryUnavailable(t *testing.T) {
 
 func TestErrorDecoding(t *testing.T) {
 	c := testClient(t, func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(404)
+		w.WriteHeader(http.StatusNotFound)
 		_, _ = w.Write([]byte(`{"code":5,"message":"DNS zone was not found.","details":[]}`))
 	})
 	_, err := c.GetDNSZone(context.Background(), "z")

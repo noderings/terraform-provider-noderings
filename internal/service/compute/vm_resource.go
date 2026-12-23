@@ -460,7 +460,7 @@ func (r *vmResource) createWithRecovery(ctx context.Context, in *client.CreateVi
 	})
 	if err != nil {
 		if lastErr != nil && !strings.Contains(err.Error(), lastErr.Error()) {
-			return nil, fmt.Errorf("%w (last error: %v)", err, lastErr)
+			return nil, fmt.Errorf("%w (last error: %v)", err, lastErr) //nolint:errorlint // the second error is context text only; wrapping it would change what errors.Is/As match for callers
 		}
 		return nil, err
 	}

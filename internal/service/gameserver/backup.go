@@ -2,6 +2,7 @@ package gameserver
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -126,7 +127,7 @@ func (r *backupResource) Create(ctx context.Context, req resource.CreateRequest,
 	setBackup(&m, b)
 	resp.Diagnostics.Append(resp.State.Set(ctx, m)...)
 	switch {
-	case err == errWaitTimeout:
+	case errors.Is(err, errWaitTimeout):
 		resp.Diagnostics.AddError("Backup did not finish", fmt.Sprintf("Backup %s was still running after %s. Raise timeouts.create to wait longer.", id, to))
 		return
 	case err != nil:

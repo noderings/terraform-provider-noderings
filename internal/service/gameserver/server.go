@@ -2,6 +2,7 @@ package gameserver
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"sort"
@@ -418,7 +419,7 @@ func (r *serverResource) waitInstalled(ctx context.Context, id string, to time.D
 		last = gs
 		return gs.Phase == client.GameServerPhaseReady || gs.Phase == client.GameServerPhaseError || gs.Phase == client.GameServerPhaseFailed, nil
 	})
-	if err == errWaitTimeout {
+	if errors.Is(err, errWaitTimeout) {
 		return last, fmt.Errorf("game server %s was still installing after %s. The install may still finish: run terraform apply again later to check. "+
 			"If it stays pending for more than an hour, the platform may have stopped tracking the install; contact NodeRings support with the server ID. "+
 			"Raise timeouts.create to wait longer", id, to)
@@ -499,7 +500,7 @@ func (r *serverResource) applyPower(ctx context.Context, id, want string, to tim
 		}
 		return res.State == want, nil
 	})
-	if err == errWaitTimeout {
+	if errors.Is(err, errWaitTimeout) {
 		return fmt.Errorf("game server %s did not become %s within %s. Check the game's console output for errors", id, want, to)
 	}
 	return err
@@ -725,7 +726,7 @@ func (r *serverResource) Delete(ctx context.Context, req resource.DeleteRequest,
 		}
 		return false, err
 	})
-	if err == errWaitTimeout {
+	if errors.Is(err, errWaitTimeout) {
 		resp.Diagnostics.AddError("Game server deletion did not finish",
 			fmt.Sprintf("Game server %s was still being deleted after %s. Billing has stopped; check again later and raise timeouts.delete if this repeats.", id, to))
 		return

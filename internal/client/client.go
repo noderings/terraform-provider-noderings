@@ -244,7 +244,7 @@ func (c *Client) backoff(attempt int) time.Duration {
 	if d > c.maxBackoff || d <= 0 {
 		d = c.maxBackoff
 	}
-	jitter := time.Duration(rand.Int64N(int64(d)/2 + 1))
+	jitter := time.Duration(rand.Int64N(int64(d)/2 + 1)) //nolint:gosec // G404: retry jitter, not a security value
 	return d/2 + jitter
 }
 

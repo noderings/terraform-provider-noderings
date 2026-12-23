@@ -16,7 +16,8 @@ You need Go (the version in `go.mod`) and [golangci-lint](https://golangci-lint.
 ```shell
 make build      # compile
 make test       # every test, against an in-memory fake of the NodeRings API
-make lint       # golangci-lint
+make lint       # golangci-lint v2.16.0 (the version CI runs) and go vet
+make check      # lint, go mod tidy -diff, generated docs and tests: run before pushing
 make generate   # format examples and regenerate docs/ from the schema and templates/
 ```
 
@@ -43,7 +44,7 @@ The README lists the extra variables for virtual machine and game server tests.
    the fake API, and an acceptance test.
 2. Update the docs: edit the schema descriptions, `templates/` or `examples/`, then run
    `make generate`. Do not edit `docs/` by hand.
-3. Run `make fmt lint test` and make sure they pass.
+3. Run `make fmt check` and make sure it passes.
 4. Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages and
    the pull request title (pull requests are squash-merged, so the title becomes the
    commit), and sign off each commit (`git commit -s`) to certify the
