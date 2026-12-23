@@ -20,7 +20,7 @@ New to it? The step-by-step guide [Order a VPS with Terraform and pay by the hou
 | Compute | `noderings_virtual_machine`, `noderings_virtual_machine_backup`, `noderings_virtual_machine_additional_ip`, `noderings_virtual_machine_snapshot` (experimental) | `noderings_virtual_machine`, `noderings_virtual_machines`, `noderings_virtual_machine_tags`, `noderings_virtual_machine_backups`, `noderings_virtual_machine_snapshots` |
 | Marketplace | | `noderings_marketplace_offer`, `noderings_marketplace_offers`, `noderings_marketplace_provider`, `noderings_marketplace_providers`, `noderings_marketplace_plan`, `noderings_marketplace_plan_codes`, `noderings_marketplace_addon`, `noderings_storefront` |
 | Firewall | `noderings_firewall_address_group`, `noderings_firewall_ruleset`, `noderings_firewall_ruleset_rules`, `noderings_firewall_ruleset_attachment` | `noderings_firewall_address_group`, `noderings_firewall_ruleset`, `noderings_firewall_rulesets` |
-| DNS | `noderings_dns_zone`, `noderings_dns_record`, `noderings_dns_geo_record`, `noderings_dns_zone_dnssec` | `noderings_dns_zone` |
+| DNS | `noderings_dns_zone`, `noderings_dns_record`, `noderings_dns_geo_record`, `noderings_dns_pool` (DNS Failover, early access), `noderings_dns_zone_dnssec` | `noderings_dns_zone`, `noderings_dns_pool` |
 | `noderings_game_server` | `noderings_game_server`, `noderings_game_server_allocation`, `noderings_game_server_database`, `noderings_game_server_schedule`, `noderings_game_server_backup` | `noderings_game_server`, `noderings_game_servers`, `noderings_game_server_games`, `noderings_game_server_startup`, `noderings_game_server_resources` |
 | IAM | `noderings_ssh_key`, `noderings_role`, `noderings_group`, `noderings_group_membership`, `noderings_role_assignment`, `noderings_secret`, `noderings_environment_variable` | `noderings_organization`, `noderings_ssh_key`, `noderings_permission`, `noderings_permissions`, `noderings_role`, `noderings_roles`, `noderings_users` |
 | Billing | | `noderings_credit_balance`, `noderings_subscription`, `noderings_entitlements` |
@@ -469,6 +469,7 @@ Tests that create billed resources only run when you choose what to buy:
 |---|---|
 | `NODERINGS_ACC_VM_PLAN_CODE`, `NODERINGS_ACC_VM_COUNTRY`, `NODERINGS_ACC_VM_CITY` | virtual machine tests (a usage-billed plan whose provider offers `guest_firewall`, `on_demand_backup` and `snapshots`) |
 | `NODERINGS_ACC_GAME_PLAN_ID`, `NODERINGS_ACC_GAME_TEMPLATE_ID`, `NODERINGS_ACC_GAME_TEMPLATE2_ID` | `noderings_game_server` acceptance tests |
+| `NODERINGS_ACC_DNS_FAILOVER=1` (plus `NODERINGS_ACC_DOMAIN`) | `noderings_dns_pool` acceptance tests. DNS Failover is in early access, so they are skipped unless the test organization has it. |
 | `NODERINGS_ACC_OS_MATRIX=1` (plus the VM variables) | `TestVirtualMachineGuestOSMatrix`: reinstalls one VM through every distro and checks over SSH that the guest runs it and that cloud-init set the hostname, root SSH key, IPv4 and DNS. Limit it with `NODERINGS_ACC_OS_MATRIX_DISTROS=ubuntu_24_04,rocky_9`; add `NODERINGS_ACC_REQUIRE_IPV6=1` to require IPv6. About an hour of one VM. |
 
 ```shell

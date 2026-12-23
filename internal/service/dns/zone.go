@@ -27,12 +27,12 @@ import (
 
 // Resources lists this package's resources.
 func Resources() []func() resource.Resource {
-	return []func() resource.Resource{NewZoneResource, NewRecordResource, NewGeoRecordResource, NewDNSSECResource}
+	return []func() resource.Resource{NewZoneResource, NewRecordResource, NewGeoRecordResource, NewDNSSECResource, NewPoolResource}
 }
 
 // DataSources lists this package's data sources.
 func DataSources() []func() datasource.DataSource {
-	return []func() datasource.DataSource{NewZoneDataSource}
+	return []func() datasource.DataSource{NewZoneDataSource, NewPoolDataSource}
 }
 
 var zoneNameRE = regexp.MustCompile(`^(?i)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}\.?$`)

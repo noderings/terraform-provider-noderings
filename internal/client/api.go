@@ -224,6 +224,69 @@ func (c *Client) DeleteDNSGeoRecord(ctx context.Context, zoneID, name, rrtype st
 		query: url.Values{"name": {name}, "type": {rrtype}}}, nil)
 }
 
+// --- DNS Failover pools ---
+
+// ListDNSPools returns the organization's pools, optionally of one zone.
+func (c *Client) ListDNSPools(ctx context.Context, zoneID string) (*DNSPoolList, error) {
+	q := url.Values{}
+	if zoneID != "" {
+		q.Set("zoneId", zoneID)
+	}
+	var out DNSPoolList
+	if err := c.do(ctx, request{method: http.MethodGet, op: "ListDnsPools", path: "/v1/dns/pools", query: q, retryUnavailable: true}, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type dnsPoolDetail struct {
+	Pool *DNSPool `json:"pool"`
+}
+
+func (d dnsPoolDetail) pool() (*DNSPool, error) {
+	if d.Pool == nil || d.Pool.ID == "" {
+		return nil, notFoundErr("DNS pool not found")
+	}
+	return d.Pool, nil
+}
+
+// GetDNSPool returns one pool.
+func (c *Client) GetDNSPool(ctx context.Context, id string) (*DNSPool, error) {
+	var out dnsPoolDetail
+	if err := c.do(ctx, request{method: http.MethodGet, op: "GetDnsPool", path: "/v1/dns/pools/" + url.PathEscape(id), retryUnavailable: true}, &out); err != nil {
+		return nil, err
+	}
+	return out.pool()
+}
+
+// CreateDNSPool turns a record name into a pool and publishes its record.
+func (c *Client) CreateDNSPool(ctx context.Context, in DNSPoolCreate) (*DNSPool, error) {
+	var out dnsPoolDetail
+	if err := c.do(ctx, request{method: http.MethodPost, op: "CreateDnsPool", path: "/v1/dns/pools", body: in}, &out); err != nil {
+		return nil, err
+	}
+	return out.pool()
+}
+
+// UpdateDNSPool replaces a pool's settings and endpoints, then publishes.
+func (c *Client) UpdateDNSPool(ctx context.Context, id string, in DNSPoolUpdate) (*DNSPool, error) {
+	var out dnsPoolDetail
+	if err := c.do(ctx, request{method: http.MethodPut, op: "UpdateDnsPool", path: "/v1/dns/pools/" + url.PathEscape(id), body: in}, &out); err != nil {
+		return nil, err
+	}
+	return out.pool()
+}
+
+// DeleteDNSPool removes a pool. With deleteRecord its DNS record goes too;
+// otherwise the record stays as a normal record with its current answers.
+func (c *Client) DeleteDNSPool(ctx context.Context, id string, deleteRecord bool) error {
+	q := url.Values{}
+	if deleteRecord {
+		q.Set("deleteRecord", "true")
+	}
+	return c.do(ctx, request{method: http.MethodDelete, op: "DeleteDnsPool", path: "/v1/dns/pools/" + url.PathEscape(id), query: q}, nil)
+}
+
 // --- DNSSEC ---
 
 // GetDNSSEC returns a zone's DNSSEC state.
